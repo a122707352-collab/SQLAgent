@@ -21,6 +21,7 @@ class ChromaStore:
         self.client = chromadb.PersistentClient(path=str(persist))
         self.embedding = embedding
         self.collections = collection_names(settings)
+        self.batch_size = settings.vector_batch_size
         self._cols = {
             name: self.client.get_or_create_collection(
                 name=name,
@@ -34,18 +35,24 @@ class ChromaStore:
         """把文本转成向量后写入集合，返回实际新增条数。"""
         if not texts:
             return 0
-        vectors = await self.embedding.embed(texts)
-        ids = [make_id(text) for text in texts]
-        existing = set(self._cols[collection].get(ids=ids)["ids"])
-        new = [i for i in range(len(texts)) if ids[i] not in existing]
-        if new:
-            self._cols[collection].add(
-                ids=[ids[i] for i in new],
-                embeddings=[vectors[i] for i in new],
-                documents=[texts[i] for i in new],
-                metadatas=[payloads[i] or {"_": ""} for i in new],
-            )
-        return len(new)
+        total = 0
+        step = self.batch_size
+        for start in range(0, len(texts), step):
+            batch_texts = texts[start : start + step]
+            batch_payloads = payloads[start : start + step]
+            vectors = await self.embedding.embed(batch_texts)
+            ids = [make_id(text) for text in batch_texts]
+            existing = set(self._cols[collection].get(ids=ids)["ids"])
+            new = [i for i in range(len(batch_texts)) if ids[i] not in existing]
+            if new:
+                self._cols[collection].add(
+                    ids=[ids[i] for i in new],
+                    embeddings=[vectors[i] for i in new],
+                    documents=[batch_texts[i] for i in new],
+                    metadatas=[batch_payloads[i] or {"_": ""} for i in new],
+                )
+                total += len(new)
+        return total
 
     async def search(self, collection: str, query: str, top_k: int = 3) -> list[dict]:
         """按语义相似度检索，返回 [{"id", "text"}]，形状与 Milvus 一致。"""
@@ -64,11 +71,21 @@ class ChromaStore:
 
     def get_all(self, collection: str) -> list[dict]:
         """取出集合全部内容（id + 正文）。"""
-        result = self._cols[collection].get(include=["documents"])
-        return [
-            {"id": item_id, "text": text}
-            for item_id, text in zip(result["ids"], result["documents"])
-        ]
+        rows: list[dict] = []
+        offset = 0
+        step = self.batch_size
+        while True:
+            result = self._cols[collection].get(
+                offset=offset, limit=step, include=["documents"]
+            )
+            if not result["ids"]:
+                break
+            rows.extend(
+                {"id": item_id, "text": text}
+                for item_id, text in zip(result["ids"], result["documents"])
+            )
+            offset += len(result["ids"])
+        return rows
 
     def delete(self, collection: str, item_id: str) -> None:
         """按 id 删除一条。"""

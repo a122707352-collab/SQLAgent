@@ -8,7 +8,7 @@ from app.config import Settings
 
 def make_id(content: str) -> str:
     """根据内容生成唯一 ID。"""
-    return hashlib.md5(content.encode("utf-8")).hexdigest()
+    return hashlib.sha256(content.encode("utf-8")).hexdigest()[:32]
 
 
 def collection_names(settings: Settings) -> list[str]:
@@ -21,10 +21,10 @@ def collection_names(settings: Settings) -> list[str]:
 
 
 class VectorStore(Protocol):
-    """ "向量存储统一接口。
+    """向量存储统一接口。
 
     约定：
-    - add 返回"实际新增条数"（md5 去重，重复内容不算新增）
+    - add 返回"实际新增条数"（sha256 去重，重复内容不算新增）
     - search / get_all 返回 [{"id": ..., "text": ...}]，两后端形状一致
     - count 返回实际条数（不是含已删除记录的统计值）
     """

@@ -3,6 +3,7 @@
 from functools import lru_cache  # 缓存配置实例
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # backend 目录的绝对路径
@@ -33,6 +34,7 @@ class Settings(BaseSettings):
     vector_ddl_collection: str = "sqlagent_ddl"
     vector_doc_collection: str = "sqlagent_docs"
     vector_sql_collection: str = "sqlagent_sql"
+    vector_batch_size: int = Field(default=500, gt=0, le=2000)  # 每批写入/翻页条数
     # ===== Milvus =====
     milvus_uri: str
     milvus_database: str = "sqlagent"
