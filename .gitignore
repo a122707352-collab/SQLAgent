@@ -1,0 +1,36 @@
+# ===== 密钥与本地配置 =====
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# ===== 前端 =====
+node_modules/
+dist/
+.vite/
+*.local
+
+# ===== 日志与运行时 =====
+logs/
+*.log
+runtime/
+
+# ===== 编辑器 / 系统 =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

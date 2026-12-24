@@ -1,0 +1,30 @@
+# ===== Web 框架 =====
+fastapi==0.135.1
+uvicorn==0.46.0
+
+# ===== 配置与校验 =====
+pydantic==2.14.4
+pydantic-settings==2.12.0
+
+# ===== 数据库（MySQL 异步驱动）=====
+sqlalchemy==2.0.48
+aiomysql==0.3.2
+PyMySQL==1.2.4
+cryptography==50.0.2
+
+# ===== LLM / Agent 编排 =====
+langchain==1.5.3
+langchain-core==1.9.2
+langchain-openai==1.1.11
+langgraph==1.3.0
+
+# ===== 向量库与 HTTP =====
+pymilvus==2.6.12
+chromadb==1.5.9
+httpx==0.28.1
+sse-starlette==3.3.4
+
+# ===== 工具 =====
+python-dotenv==1.2.1
+sqlglot==27.29.0
+tenacity==9.1.4
