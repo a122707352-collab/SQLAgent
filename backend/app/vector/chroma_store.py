@@ -60,16 +60,16 @@ class ChromaStore:
         result = self._cols[collection].query(
             query_embeddings=[vector], n_results=top_k, include=["documents"]
         )
-        return [
-            {"id": item_id, "text": text}
-            for item_id, text in zip(result["ids"][0], result["documents"][0])
-        ]
+        # chromadb 把 documents 标成 Optional（不传 include=["documents"] 时可能为 None），
+        # 这里传了 include 所以运行时不为 None；or [[]] 兜底消除 Pylance 的可空下标告警。
+        docs = (result["documents"] or [[]])[0]
+        return [{"id": item_id, "text": text} for item_id, text in zip(result["ids"][0], docs)]
 
-    def count(self, collection: str) -> int:
+    async def count(self, collection: str) -> int:
         """统计集合里有多少条。"""
         return self._cols[collection].count()
 
-    def get_all(self, collection: str) -> list[dict]:
+    async def get_all(self, collection: str) -> list[dict]:
         """取出集合全部内容（id + 正文）。"""
         rows: list[dict] = []
         offset = 0
@@ -80,16 +80,17 @@ class ChromaStore:
             )
             if not result["ids"]:
                 break
+            # 同上：documents 是 Optional[List[str]]，or [] 兜底让 zip 的类型也严谨
             rows.extend(
                 {"id": item_id, "text": text}
-                for item_id, text in zip(result["ids"], result["documents"])
+                for item_id, text in zip(result["ids"], result["documents"] or [])
             )
             offset += len(result["ids"])
         return rows
 
-    def delete(self, collection: str, item_id: str) -> None:
+    async def delete(self, collection: str, item_id: str) -> None:
         """按 id 删除一条。"""
         self._cols[collection].delete(ids=[item_id])
 
-    def close(self) -> None:
-        """Chroma 是本地文件库，没有网络连接要关，这里什么都不做。"""
+    async def close(self) -> None:
+        """Chroma 是本地文件库，没有网络连接要关，这里什么都不做（保持接口全 async）。"""

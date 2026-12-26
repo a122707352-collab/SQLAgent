@@ -36,7 +36,7 @@ async def main() -> None:  # 主流程
     sqls = settings.vector_sql_collection  # SQL 集合名
 
     for collection, expected in [(docs, 13), (ddl, 8), (sqls, 15)]:  # 1) 条数
-        actual = store.count(collection)  # 实际条数
+        actual = await store.count(collection)  # 实际条数（接口全 async，统一 await）
         check(f"条数 {collection}", actual == expected, f"{actual}/{expected}")  # 对照
 
     queries = [  # 2) 检索：问题 -> 应命中的关键词
@@ -65,17 +65,19 @@ async def main() -> None:  # 主流程
         added_first == 1 and added_again == 0,
         f"首次{added_first}, 重复{added_again}",
     )  # 重复应为 0
-    check("增后条数", store.count(ddl) == 9, str(store.count(ddl)))  # 8 + 1
+    after_add = await store.count(ddl)  # 8 + 1
+    check("增后条数", after_add == 9, str(after_add))
     item_id = make_id(tmp_text)  # 临时数据的 id
     check(
         "get_all 含新条",
-        any(row["id"] == item_id for row in store.get_all(ddl)),
+        any(row["id"] == item_id for row in await store.get_all(ddl)),
         item_id[:8],
     )  # 全量里能找到
-    store.delete(ddl, item_id)  # 删掉
-    check("删后条数", store.count(ddl) == 8, str(store.count(ddl)))  # 回到 8
+    await store.delete(ddl, item_id)  # 删掉
+    after_del = await store.count(ddl)  # 回到 8
+    check("删后条数", after_del == 8, str(after_del))
 
-    store.close()  # 关存储
+    await store.close()  # 关存储
     await embedding.close()  # 关翻译器
     failed = [name for name, ok, _ in RESULTS if not ok]  # 汇总失败项
     print(f"\n结果: {len(RESULTS) - len(failed)}/{len(RESULTS)} 通过")  # 报总数

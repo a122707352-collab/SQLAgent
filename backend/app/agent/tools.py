@@ -7,8 +7,7 @@ from langchain_core.tools import tool
 
 from app.config import get_settings
 from app.db.engine import check_connection
-from app.db.query import SQLValidationError
-from app.db.query import execute_sql as run_query
+from app.db.query import SQLValidationError, execute_sql as run_query
 from app.db.schema import get_schema_text
 from app.vector.embeddings import EmbeddingClient
 from app.vector.factory import get_vector_store
@@ -26,7 +25,8 @@ async def check_mysql_version() -> str:
 async def get_all_tables_info() -> str:
     """获取当前数据库的所有表结构信息。"""
 
-    return get_schema_text()
+    # get_schema_text 是协程函数，漏 await 会返回协程对象而不是表结构文本
+    return await get_schema_text()
 
 
 def _format_hits(title: str, rows: list[dict[str, Any]]) -> str:
@@ -54,7 +54,7 @@ async def search_training_data(question: str) -> str:
         return f"检索训练数据失败：{e}，请直接用 get_all_tables_info 的实时表结构继续。"
     finally:
         if store is not None:
-            await store.close()
+            await store.close()  # VectorStore.close 已是 async，与 embedding.close 一样统一 await
         await embedding.close()
     sections = [
         _format_hits("相关 DDL", ddls),

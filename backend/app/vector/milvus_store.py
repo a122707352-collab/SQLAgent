@@ -70,7 +70,7 @@ class MilvusStore:
         )
         return [hit["entity"] for hit in results[0]]
 
-    def count(self, collection: str) -> int:
+    async def count(self, collection: str) -> int:
         """统计集合里有多少条。"""
         result = self.client.query(
             collection_name=collection,
@@ -79,7 +79,7 @@ class MilvusStore:
         )
         return int(result[0]["count(*)"])
 
-    def get_all(self, collection: str) -> list[dict]:
+    async def get_all(self, collection: str) -> list[dict]:
         """分批翻页取出集合全部内容（id + 正文）。"""
         iterator = self.client.query_iterator(
             collection_name=collection,
@@ -98,11 +98,11 @@ class MilvusStore:
             iterator.close()
         return rows
 
-    def delete(self, collection: str, item_id: str) -> None:
+    async def delete(self, collection: str, item_id: str) -> None:
         """按 id 删除一条。"""
         self.client.delete(collection_name=collection, ids=[item_id])
         self.client.flush(collection_name=collection)
 
-    def close(self) -> None:
-        """关闭 Milvus 客户端。"""
+    async def close(self) -> None:
+        """关闭 Milvus 客户端（与 VectorStore 协议一致，统一 await）。"""
         self.client.close()

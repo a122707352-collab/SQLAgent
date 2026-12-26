@@ -62,4 +62,6 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     """返回全局配置实例。"""
-    return Settings()
+    # BaseSettings 的必填字段由 .env/环境变量在运行时注入；Pylance 按 dataclass_transform
+    # 合成 __init__ 时看不到这一点，会误报"缺少 19 个参数"，故仅在此行定点抑制
+    return Settings()  # pyright: ignore[reportCallIssue]

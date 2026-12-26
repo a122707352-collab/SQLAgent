@@ -1,9 +1,10 @@
 """读取数据库表结构。"""
 
 from typing import Any
-from sqlalchemy import text
-from app.db.engine import engine
 
+from sqlalchemy import text
+
+from app.db.engine import engine
 
 # 当前库的所有表
 TABLES_SQL = text(

@@ -31,6 +31,7 @@ runtime/
 
 # ===== 编辑器 / 系统 =====
 .vscode/
+.workbuddy/
 .idea/
 .DS_Store
 Thumbs.db

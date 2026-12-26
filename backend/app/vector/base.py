@@ -24,6 +24,10 @@ class VectorStore(Protocol):
     """向量存储统一接口。
 
     约定：
+    - 六个方法全部 async def（含 count/get_all/delete/close）：与 EmbeddingClient 的异步风格
+      统一，调用方一律 await，不用记"哪个同步、哪个异步"；底层同步 SDK（Chroma/Milvus）
+      直接在 async 方法里调用即可，不必另开线程池。协议签名与实现完全一致后，Pylance 也
+      不会再对 factory.py 的返回类型报"B 不满足 VectorStore 协议"。
     - add 返回"实际新增条数"（sha256 去重，重复内容不算新增）
     - search / get_all 返回 [{"id": ..., "text": ...}]，两后端形状一致
     - count 返回实际条数（不是含已删除记录的统计值）
@@ -43,14 +47,14 @@ class VectorStore(Protocol):
         """返回指定集合的实际条数。"""
         ...
 
-    def get_all(self, collection: str) -> list[dict]:
+    async def get_all(self, collection: str) -> list[dict]:
         """取出集合全部内容（id + 正文）。"""
         ...
 
-    def delete(self, collection: str, item_id: str) -> None:
+    async def delete(self, collection: str, item_id: str) -> None:
         """按 id 删除一条。"""
         ...
 
-    def close(self) -> None:
+    async def close(self) -> None:
         """释放连接（本地后端可以是空操作）。"""
         ...

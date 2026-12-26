@@ -5,9 +5,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+# 第三方导入排在项目导入之前，同时满足 Ruff I001 排序；E402 已在 ruff.toml 对 scripts 豁免
+from pymilvus import MilvusClient
+
 from app.config import get_settings
 from app.vector.base import collection_names
-from pymilvus import MilvusClient
 
 
 def main() -> None:

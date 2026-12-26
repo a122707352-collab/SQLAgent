@@ -50,10 +50,10 @@ async def main() -> None:  # 主流程：读数据、灌库、打印结果
             collection, texts, [{"source": "seed"}] * len(texts)
         )  # 批量写入
         print(
-            f"{key}: 新增 {added}, 现有 {store.count(collection)}"
-        )  # 报新增数和现有数
+            f"{key}: 新增 {added}, 现有 {await store.count(collection)}"
+        )  # 报新增数和现有数（count 已统一为 async，需 await）
 
-    store.close()  # 关向量库
+    await store.close()  # 关向量库（async 接口，需 await）
     await embedding.close()  # 关 HTTP 客户端
 
 

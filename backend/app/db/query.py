@@ -6,6 +6,7 @@ from typing import Any
 import sqlglot
 from sqlalchemy import text
 from sqlglot import exp
+from sqlglot.errors import ParseError  # 直接从子模块导入：Pylance 不认 sqlglot.errors 属性
 
 from app.db.engine import engine
 
@@ -36,7 +37,7 @@ def validate_sql(sql: str, limit: int = 200) -> str:
         statements = [
             stmt for stmt in sqlglot.parse(sql, read="mysql") if stmt is not None
         ]
-    except sqlglot.errors.ParseError as exc:
+    except ParseError as exc:
         raise SQLValidationError(f"SQL 语法错误：{exc}") from exc
 
     if len(statements) != 1:
